@@ -1,0 +1,21 @@
+name: Revisión de PR con Claude
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+jobs:
+  revision:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Revisa este PR con las reglas de CLAUDE.md. Comenta solo
+            bloqueantes y sugerencias, con archivo y línea. No cambies nada.
+          claude_args: "--max-turns 10"
