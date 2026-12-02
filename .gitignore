@@ -11,3 +11,6 @@ respaldos/
 
 # Reportes que exporta el laboratorio de la Sesión 3
 reportes/
+
+# Bitácora de acciones de Claude (hook de la Sesión 5)
+bitacora/
