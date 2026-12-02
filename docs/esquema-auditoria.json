@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "required": ["estado", "altos", "hallazgos"],
+  "properties": {
+    "estado": { "enum": ["OK", "HALLAZGOS"] },
+    "altos": { "type": "integer" },
+    "hallazgos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["archivo", "severidad", "detalle"],
+        "properties": {
+          "archivo": { "type": "string" },
+          "severidad": { "enum": ["alta", "media", "baja"] },
+          "detalle": { "type": "string" }
+        }
+      }
+    }
+  }
+}
