@@ -43,3 +43,4 @@ fi
 tar -czf "$ARCHIVO" -C "$(dirname "$ORIGEN")" "$NOMBRE"
 
 echo "Respaldo creado: $ARCHIVO"
+TOKEN_API="edfprac_demo1234567890abcdef"

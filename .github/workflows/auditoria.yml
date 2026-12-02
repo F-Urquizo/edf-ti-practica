@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: "0 13 * * 1-5"   # 7:00 en CDMX (UTC-6), lunes a viernes
   workflow_dispatch:          # botón para correrla a mano
+  pull_request:               # solo en la rama demo-actions
 permissions:
   contents: read
 jobs:
