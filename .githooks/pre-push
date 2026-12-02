@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# pre-push (capa 2): la misma revisión que .claude/hooks/exige-auditoria.sh,
+# pero para cualquier git push en esta laptop, con o sin Claude.
+# Se activa con: git config core.hooksPath .githooks
+# Se lo salta: git push --no-verify (por eso existe la capa 3, el check en GitHub).
+raiz=$(git rev-parse --show-toplevel)
+hoy=$(date +%F)
+if [ ! -f "$raiz/reportes/auditoria-$hoy.md" ]; then
+  echo "Push bloqueado (pre-push): no existe reportes/auditoria-$hoy.md. Corre la skill auditoria-diaria primero." >&2
+  exit 1
+fi
+exit 0
