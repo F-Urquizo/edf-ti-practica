@@ -43,13 +43,19 @@ Pruebas en un clon nuevo con un repo bare local como `origin` (ningún push lleg
 - `scripts/auditoria-ci.sh`: el de la lámina 09 + encabezado, `set -euo pipefail`, `cd` a la raíz y
   una salida 1 explícita si no hay `structured_output` (la documentación pide revisarlo: si Claude no
   termina con una respuesta válida, el campo no viene).
-- `.github/workflows/auditoria.yml` y `revision-pr.yml`: literales de las láminas 11 y 10.
+- `.github/workflows/auditoria.yml`: el de la lámina 11 + `actions/setup-node@v4` con `node-version: 22`
+  antes del `npm install -g` (la instalación por npm pide Node 22 o más nuevo).
+- `.github/workflows/revision-pr.yml`: el de la lámina 10 con herramientas para comentar. En modo
+  automatización (con `prompt`) Claude solo escribe en el log del job si no tiene con qué comentar.
+  `claude_args`: `--max-turns 10 --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"`.
+  El prompt dice «Deja en el PR comentarios solo de bloqueantes y sugerencias, con archivo y línea. No cambies nada.»
+  Si un alumno copia el de la lámina sin `--allowedTools`, el workflow es válido pero no comenta.
 
 ### Laboratorio B, Avanzado
 - `docs/politica-claude-edf.md`: una página, secciones de la lámina 15, `[pendiente]` donde decide EDF.
-- `docs/managed-settings.ejemplo.json`: la lámina 12 con el deny de docker como
-  `Bash(docker compose down *-v*)` (el de la lámina, `-v *`, no atrapa `docker compose down -v` sin nada después).
-  No se instaló en ninguna máquina.
+- `docs/managed-settings.ejemplo.json`: igual a la lámina 12, con el deny de docker
+  `Bash(docker compose down *-v*)` (atrapa `-v`, `--volumes` y `-t 5 -v`, probado en la Sesión 3; `-v *`
+  no atrapaba `docker compose down -v` sin nada después). No se instaló en ninguna máquina.
 
 ## 2. Mensajes exactos (Claude Code 2.1.334, `claude -p`)
 
@@ -160,19 +166,13 @@ No se ejecutó en esta preparación (ni secretos ni Actions). Pasos:
    por defecto del fork.
 4. Auditoría: Actions → «Auditoría diaria» → Run workflow. **Saldrá en rojo** (los 5 sembrados son
    `alta`): es el punto de la demo. Artefacto `auditoria` con `reportes/auditoria.json` y el `.md`.
-   ~2–3 min (incluye `npm install -g`).
+   ~2–3 min (incluye `setup-node` y `npm install -g`).
 5. Revisión de PR: rama con un error sembrado (por ejemplo un token en un script) → PR contra la rama por defecto.
-   **Ojo:** según la documentación actual, en modo automatización (con `prompt`) el resultado va al
-   **log del job**, no a un comentario, salvo que Claude tenga una herramienta para comentar. Con el `.yml`
-   de la lámina 10 tal cual, probablemente no aparezca comentario en el PR. Variante (no probada) que
-   le da con qué comentar, siguiendo los ejemplos de la documentación:
-   ```yaml
-             claude_args: >-
-               --max-turns 10
-               --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
-   ```
-   y en el `prompt`: «Deja cada hallazgo como comentario en línea y un resumen con `gh pr comment`.»
-   La alternativa documentada es el plugin `code-review` con `--comment` (ver la documentación de GitHub Actions).
+   El `revision-pr.yml` de esta rama ya trae `--allowedTools` con el MCP de comentarios en línea y
+   `gh pr comment/diff/view`. Sin eso, en modo automatización el resultado solo queda en el log del job.
+   **No probado en GitHub:** si en el ensayo no aparece ningún comentario, revisa el log del job
+   (permisos negados, MCP sin arrancar). La alternativa documentada es el plugin `code-review` con
+   `--comment` (ver la documentación de GitHub Actions).
 6. Al terminar: quitar el secreto y apagar Actions, o dejarlo solo en el fork del instructor.
 
 ## 7. Tiempos medidos
